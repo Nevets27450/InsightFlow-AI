@@ -1,0 +1,83 @@
+version: 1
+base: sales_insight_db
+moteur: Azure SQL Database
+devise:
+  code: EUR
+  symbole: €
+  colonnes:
+    - dbo.order_items.unit_price
+    - dbo.products.unit_price
+    - dbo.payments.amount
+
+tables:
+  dbo.customers:
+    description: Clients et leur région enregistrée.
+    grain: Un client par ligne.
+    cle_primaire: [customer_id]
+    colonnes:
+      customer_id: {type: bigint, nullable: false}
+      name: {type: nvarchar(150), nullable: false, description: Nom du client.}
+      region: {type: nvarchar(100), nullable: false}
+      created_at: {type: datetime2(7), nullable: false}
+
+  dbo.orders:
+    description: En-têtes des commandes.
+    grain: Une commande par ligne.
+    cle_primaire: [order_id]
+    colonnes:
+      order_id: {type: bigint, nullable: false}
+      customer_id: {type: bigint, nullable: false}
+      order_date: {type: datetime2(7), nullable: false}
+      status: {type: nvarchar(20), nullable: false, description: Statut de commande.}
+
+  dbo.order_items:
+    description: Détail des articles commandés.
+    grain: Une ligne de commande par ligne.
+    cle_primaire: [order_item_id]
+    colonnes:
+      order_item_id: {type: bigint, nullable: false}
+      order_id: {type: bigint, nullable: false}
+      product_id: {type: bigint, nullable: false}
+      quantity: {type: int, nullable: false}
+      unit_price:
+        type: "decimal(12,2)"
+        nullable: false
+        description: Prix unitaire enregistré sur la ligne de commande.
+
+  dbo.products:
+    description: Catalogue des produits et de leurs catégories.
+    grain: Un produit par ligne.
+    cle_primaire: [product_id]
+    colonnes:
+      product_id: {type: bigint, nullable: false}
+      name: {type: nvarchar(150), nullable: false, description: Nom du produit.}
+      category: {type: nvarchar(100), nullable: false}
+      unit_price:
+        type: "decimal(12,2)"
+        nullable: false
+        description: Prix unitaire enregistré dans le catalogue.
+
+  dbo.payments:
+    description: Enregistrements de paiement rattachés aux commandes.
+    grain: Un enregistrement de paiement par ligne.
+    cle_primaire: [payment_id]
+    colonnes:
+      payment_id: {type: bigint, nullable: false}
+      order_id: {type: bigint, nullable: false}
+      amount: {type: "decimal(12,2)", nullable: false}
+      payment_date: {type: datetime2(7), nullable: true}
+      status: {type: nvarchar(20), nullable: false, description: Statut de paiement.}
+
+relations:
+  - source: dbo.orders.customer_id
+    cible: dbo.customers.customer_id
+    cardinalite: plusieurs_vers_un
+  - source: dbo.order_items.order_id
+    cible: dbo.orders.order_id
+    cardinalite: plusieurs_vers_un
+  - source: dbo.order_items.product_id
+    cible: dbo.products.product_id
+    cardinalite: plusieurs_vers_un
+  - source: dbo.payments.order_id
+    cible: dbo.orders.order_id
+    cardinalite: plusieurs_vers_un

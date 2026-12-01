@@ -1,0 +1,50 @@
+version: 1
+
+dimensions:
+  region_client:
+    colonnes: [dbo.customers.region]
+    description: Région enregistrée sur la fiche du client.
+  produit:
+    colonnes: [dbo.products.product_id, dbo.products.name]
+    description: Grouper par identifiant et utiliser le nom comme libellé.
+  categorie_produit:
+    colonnes: [dbo.products.category]
+  statut_commande:
+    colonnes: [dbo.orders.status]
+  statut_paiement:
+    colonnes: [dbo.payments.status]
+
+regles:
+  - id: grain
+    consigne: Partir de la table source de l’indicateur et utiliser les relations du schéma.
+  - id: prix_commande
+    consigne: Utiliser le prix de la ligne de commande pour valoriser une commande historique.
+  - id: lignes_et_paiements
+    consigne: >
+      Une commande peut avoir plusieurs lignes et plusieurs paiements. Pour
+      comparer leurs montants par commande, agréger chaque côté par order_id
+      avant la jointure. Présenter les paiements au niveau commande ou sur une
+      dimension compatible, en attendant une règle d’allocation par produit.
+  - id: commandes_distinctes
+    consigne: >
+      Recalculer le nombre global de commandes distinctes à partir des identifiants
+      de commande quand une commande peut appartenir à plusieurs groupes.
+  - id: periode
+    consigne: >
+      Filtrer sur la date de l’indicateur avec une borne de début inclusive
+      et une borne de fin exclusive. Grouper par année et mois pour une
+      série mensuelle. Signaler les paiements sans date exclus d’une période.
+  - id: fuseau_horaire
+    consigne: >
+      Confirmer le fuseau horaire si l’analyse dépend de cette convention.
+      Les colonnes datetime2 ne portent pas de fuseau horaire.
+  - id: devise
+    consigne: >
+      Les montants et prix unitaires sont en euros (EUR). Présenter les
+      montants avec le symbole € et indiquer l’unité dans les titres des
+      cartes KPI et des graphiques monétaires. Conserver les quantités et
+      les nombres de commandes dans leurs unités respectives.
+  - id: resultats_partiels
+    consigne: Signaler un résultat tronqué. Calculer les totaux directement sur la période dans Azure SQL.
+  - id: colonnes_necessaires
+    consigne: Sélectionner les colonnes utiles à la demande et privilégier les résultats agrégés.

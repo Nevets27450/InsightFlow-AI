@@ -1,0 +1,19 @@
+[server]
+enableStaticServing = true
+
+[theme]
+font = "Inter, sans-serif"
+headingFont = "Inter, sans-serif"
+primaryColor = "#6246cf"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/InterVariable.woff2"
+weight = "100 900"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/InterVariable-Italic.woff2"
+weight = "100 900"
+style = "italic"

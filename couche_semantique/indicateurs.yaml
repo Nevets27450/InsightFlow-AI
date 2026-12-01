@@ -1,0 +1,62 @@
+version: 1
+
+indicateurs:
+  montant_commandes_enregistrees:
+    libelle: Montant des commandes enregistrées
+    description: Somme des quantités multipliées par le prix enregistré sur chaque ligne.
+    table_source: dbo.order_items
+    expression_sql: SUM(order_items.quantity * order_items.unit_price)
+    colonne_date: dbo.orders.order_date
+    dimensions: [region_client, produit, categorie_produit, statut_commande]
+    unite: EUR
+    filtres_par_defaut: []
+    perimetre: Inclut tous les statuts de commande et seulement les commandes avec des lignes.
+
+  nombre_commandes_enregistrees:
+    libelle: Nombre de commandes enregistrées
+    description: Nombre de commandes distinctes. Une commande peut figurer dans plusieurs catégories.
+    table_source: dbo.orders
+    expression_sql: COUNT_BIG(DISTINCT orders.order_id)
+    colonne_date: dbo.orders.order_date
+    dimensions: [region_client, produit, categorie_produit, statut_commande]
+    unite: commande
+    filtres_par_defaut: []
+    perimetre: Inclut tous les statuts de commande.
+
+  quantite_commandee:
+    libelle: Quantité commandée
+    description: Somme des quantités enregistrées sur les lignes de commande.
+    table_source: dbo.order_items
+    expression_sql: SUM(CAST(order_items.quantity AS bigint))
+    colonne_date: dbo.orders.order_date
+    dimensions: [region_client, produit, categorie_produit, statut_commande]
+    unite: article
+    filtres_par_defaut: []
+    perimetre: Inclut tous les statuts de commande.
+
+  montant_paiements_enregistres:
+    libelle: Montant des paiements enregistrés
+    description: Somme des montants des enregistrements de paiement.
+    table_source: dbo.payments
+    expression_sql: SUM(payments.amount)
+    colonne_date: dbo.payments.payment_date
+    dimensions: [region_client, statut_paiement]
+    unite: EUR
+    filtres_par_defaut: []
+    perimetre: Inclut tous les statuts de paiement. Un filtre de période exclut les paiements sans date.
+
+definitions_a_valider:
+  chiffre_affaires:
+    termes: [chiffre d’affaires, chiffre d'affaires, CA]
+    choix: [montant_commandes_enregistrees, montant_encaisse]
+    parametres_a_confirmer:
+      - Statuts à retenir pour la définition choisie.
+      - Traitement des annulations, des remboursements et des retours.
+      - Traitement des taxes.
+    consigne: Demander la définition métier avant de calculer ou présenter un chiffre d’affaires.
+  montant_encaisse:
+    indicateur_de_depart: montant_paiements_enregistres
+    parametres_a_confirmer:
+      - Statuts qui identifient un encaissement effectif.
+      - Traitement des remboursements et des paiements sans date.
+    consigne: Demander les statuts à retenir avant de calculer un montant encaissé.
